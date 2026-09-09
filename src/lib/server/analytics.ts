@@ -9,6 +9,20 @@ export interface AnalyticsResult {
 	error?: string;
 }
 
+export interface DailyPoint {
+	/** ISO date (yyyy-mm-dd) */
+	date: string;
+	visitors: number;
+	pageviews: number;
+}
+
+export interface AnalyticsSeries {
+	/** Points oldest → newest */
+	points: DailyPoint[];
+	configured: boolean;
+	error?: string;
+}
+
 const CACHE_KEY = 'mhp3csc:analytics';
 const CACHE_TTL = 300; // seconds
 
@@ -119,6 +133,67 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 			visitors: null,
 			pageviews: null,
 			fetchedAt: null,
+			configured: true,
+			error: e instanceof Error ? e.message : String(e)
+		};
+	}
+}
+
+/**
+ * Fetches the daily visitors/page views series from the Vercel Web Analytics
+ * API over the last 30 days (oldest → newest). Uses the same cache key as the
+ * totals so the values stay consistent with the badges.
+ */
+export async function getAnalyticsSeries(): Promise<AnalyticsSeries> {
+	const token = env.VERCEL_TOKEN;
+	const projectId = env.VERCEL_PROJECT_ID;
+	if (!token || !projectId) {
+		return {
+			points: [],
+			configured: false,
+			error: 'VERCEL_TOKEN and VERCEL_PROJECT_ID are not configured'
+		};
+	}
+
+	const days = 30;
+	const teamId = env.VERCEL_TEAM_ID;
+	const since = new Date(Date.now() - days * 86_400_000).toISOString();
+	const until = new Date().toISOString();
+	const params = new URLSearchParams({ projectId, since, until, by: 'day' });
+	if (teamId) params.set('teamId', teamId);
+
+	try {
+		const res = await fetch(
+			`https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${params}`,
+			{
+				headers: { Authorization: `Bearer ${token}` }
+			}
+		);
+		if (!res.ok) {
+			const body = await res.text().catch(() => '');
+			return {
+				points: [],
+				configured: true,
+				error: `Vercel API responded with ${res.status}: ${body.slice(0, 200)}`
+			};
+		}
+		const json: {
+			data?: Array<{ timestamp?: string; visitors?: number; pageviews?: number }>;
+		} = await res.json();
+
+		const points: DailyPoint[] = (json.data ?? [])
+			.map((row) => ({
+				date: (row.timestamp ?? '').slice(0, 10),
+				visitors: row.visitors ?? 0,
+				pageviews: row.pageviews ?? 0
+			}))
+			.filter((p) => p.date)
+			.sort((a, b) => a.date.localeCompare(b.date));
+
+		return { points, configured: true };
+	} catch (e) {
+		return {
+			points: [],
 			configured: true,
 			error: e instanceof Error ? e.message : String(e)
 		};

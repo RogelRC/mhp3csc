@@ -35,12 +35,20 @@ The app is deployed and live on Vercel:
 
 Badges below are generated on the fly from the [Vercel Web Analytics API](https://vercel.com/docs/analytics/web-analytics-api) and update automatically:
 
-| Metric                        | Badge                                                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Metric                        | Badge                                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | **Visitors** (last 30 days)   | [![Visitors](https://mhp3csc.vercel.app/api/analytics/visitors.svg?refresh=1)](https://mhp3csc.vercel.app/api/analytics)    |
 | **Page views** (last 30 days) | [![Page Views](https://mhp3csc.vercel.app/api/analytics/pageviews.svg?refresh=1)](https://mhp3csc.vercel.app/api/analytics) |
 
 The raw data is also available as JSON at [`/api/analytics`](https://mhp3csc.vercel.app/api/analytics).
+
+### Visitors & page views (last 30 days)
+
+> The line chart below is rendered live from the Vercel Web Analytics API and always shows the previous 30 days.
+
+<p align="center">
+  <img alt="Visitors & page views chart (last 30 days)" src="https://mhp3csc.vercel.app/api/analytics/chart.svg?refresh=1">
+</p>
 
 ## 🧰 Tech Stack
 
