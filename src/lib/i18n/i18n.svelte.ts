@@ -1,14 +1,18 @@
 import esNames from './es-names.json';
 
-export type Locale = 'en' | 'es';
+export type Locale = 'en' | 'es' | 'id' | 'pt-br';
 
 const LS_KEY = 'mhp3csc:lang';
 
 function initialLocale(): Locale {
 	if (typeof window === 'undefined') return 'en';
 	try {
+		const urlLang = new URLSearchParams(window.location.search).get('lang');
+		if (urlLang === 'en' || urlLang === 'es' || urlLang === 'id' || urlLang === 'pt-br') {
+			return urlLang;
+		}
 		const saved = window.localStorage.getItem(LS_KEY);
-		return saved === 'es' ? 'es' : 'en';
+		return saved === 'es' || saved === 'id' || saved === 'pt-br' ? saved : 'en';
 	} catch {
 		return 'en';
 	}
@@ -29,6 +33,13 @@ export function setLocale(l: Locale) {
 		localStorage.setItem(LS_KEY, l);
 	} catch {
 		/* storage unavailable */
+	}
+	try {
+		const url = new URL(window.location.href);
+		url.searchParams.set('lang', l);
+		window.history.replaceState(window.history.state, '', url);
+	} catch {
+		/* URL update unavailable */
 	}
 	document.documentElement.lang = l;
 }
@@ -70,10 +81,11 @@ export function tr(name: string): string {
 
 const en = {
 	appName: 'MHP3 Armor Set Search',
+	seoTitle: 'MHP3 Armor Set Search | Monster Hunter Portable 3rd Set Builder & Skill Calculator',
 	tagline:
 		"A set searcher for Monster Hunter Portable 3rd (Athena's-style), driven by data from Athena's ASS.",
 	metaDescription:
-		'Armor set search for Monster Hunter Portable 3rd — find sets that activate your chosen skills.',
+		'Free armor set & skill search for Monster Hunter Portable 3rd (MHP3). Find the best sets for your chosen skills, charms and weapon slots in seconds.',
 	targetSkills: 'Target skills',
 	noSkillsSelected: 'No skills selected. Pick the skills you want your set to activate.',
 	addSkills: 'Add skills…',
@@ -241,10 +253,12 @@ const en = {
 
 const es: typeof en = {
 	appName: 'MHP3 Armor Set Search',
+	seoTitle:
+		'Buscador de Set MHP3 | Set Builder y Calculadora de Habilidades de Monster Hunter Portable 3rd',
 	tagline:
 		"Buscador de sets para Monster Hunter Portable 3rd (estilo Athena's), con datos de Athena's ASS.",
 	metaDescription:
-		'Buscador de sets para Monster Hunter Portable 3rd: encuentra sets que activen tus habilidades.',
+		'Buscador gratuito de sets y habilidades para Monster Hunter Portable 3rd (MHP3). Encuentra los mejores sets para tus habilidades, talismanes y huecos de arma en segundos.',
 	targetSkills: 'Habilidades objetivo',
 	noSkillsSelected: 'No hay habilidades seleccionadas. Elige las que quieres activar en tu set.',
 	addSkills: 'Añadir habilidades…',
@@ -408,7 +422,353 @@ const es: typeof en = {
 	phaseStoppedNodes: 'Detenido (límite de nodos alcanzado)'
 };
 
-const dicts: Record<Locale, Record<string, string>> = { en, es };
+const id: typeof en = {
+	appName: 'MHP3 Armor Set Search',
+	seoTitle: 'Pencari Set Armor MHP3 | Penyusun Set & Kalkulator Skill Monster Hunter Portable 3rd',
+	tagline:
+		"Pencari set untuk Monster Hunter Portable 3rd (gaya Athena's), didukung data dari Athena's ASS.",
+	metaDescription:
+		'Pencarian set armor & skill gratis untuk Monster Hunter Portable 3rd (MHP3). Temukan set terbaik untuk skill, talisman, dan slot senjata pilihanmu dalam hitungan detik.',
+	targetSkills: 'Skill target',
+	noSkillsSelected: 'Belum ada skill dipilih. Pilih skill yang ingin kamu aktifkan di set-mu.',
+	addSkills: 'Tambah skill…',
+	closeSkillList: 'Tutup daftar skill',
+	searchSkills: 'Cari skill…',
+	skillCategory: 'Kategori skill',
+	all: 'Semua',
+	remove: 'Hapus',
+	charms: 'Talisman',
+	hideList: 'Sembunyikan daftar',
+	showList: 'Tampilkan daftar',
+	addCharm: '+ Tambah talisman',
+	removeAll: 'Hapus semua',
+	charmsHint:
+		'Masukkan talisman yang kamu punya. Pencarian akan membangun set menggunakan salah satunya.',
+	importCharms: 'Impor talisman dari Save.BIN MHP3rd',
+	charmsHidden:
+		'{n} talisman disembunyikan. Gunakan "Tampilkan daftar" di atas untuk memeriksanya.',
+	includeNoCharm: 'Cari juga set tanpa talisman',
+	possibleCharms: 'Talisman yang mungkin',
+	off: 'Mati',
+	oneSkill: '1 skill',
+	twoSkills: '2 skill',
+	slotted: 'Ada slot',
+	possibleHint:
+		'Menambahkan talisman asli dari tabel talisman resmi MHP3rd, sehingga hasil memberi tahu talisman apa yang dibutuhkan tiap set — bahkan yang belum kamu punya.',
+	options: 'Opsi',
+	weaponSlots: 'Slot senjata',
+	gender: 'Gender',
+	hunterType: 'Tipe pemburu',
+	maxRarity: 'Rarity maks',
+	maxHr: 'Persyaratan HR maks',
+	villageProgress: 'Progres misi desa',
+	villageHint:
+		'Zirah yang bisa didapat dari rank desa ini selalu disertakan; set eksklusif guild tetap membutuhkan HR-nya.',
+	usePiercings: 'Gunakan piercing (Sword Saint, Barrage)',
+	history: 'Riwayat',
+	clear: 'Hapus',
+	historyEmpty: 'Pencarian terakhirmu akan muncul di sini.',
+	searchSets: 'Cari set',
+	searching: 'Mencari…',
+	stop: 'Berhenti',
+	found: '{n} ditemukan',
+	results: 'Hasil',
+	setsCount: '{n} set',
+	ofTotal: '(dari {total})',
+	searchingShort: '· mencari…',
+	noNegative: 'Tanpa skill negatif',
+	sortDefMax: 'Def maks',
+	sortDefBase: 'Def dasar',
+	sortFire: 'Api',
+	sortWater: 'Air',
+	sortIce: 'Es',
+	sortThunder: 'Petir',
+	sortDragon: 'Naga',
+	sortDifficulty: 'Kesulitan',
+	sortRarity: 'Rarity',
+	sortSlotsLeft: 'Slot kosong',
+	descTitle: 'Menurun (dari tinggi ke rendah)',
+	ascTitle: 'Menaik (dari rendah ke tinggi)',
+	desc: 'Turun',
+	asc: 'Naik',
+	filterByCharm: 'Filter berdasar talisman',
+	allCharms: 'Semua talisman',
+	noCharmOption: 'Tanpa talisman',
+	advancedSearch: 'Pencarian lanjutan',
+	advancedHint: 'Hilangkan centang pada bagian untuk melihat hanya set yang tidak membutuhkannya',
+	selectAll: 'Pilih semua',
+	unselectAll: 'Batalkan pilihan',
+	noneUsed: 'Tidak ada yang digunakan.',
+	decorationsGems: 'Dekorasi (mautit)',
+	emptyState: 'Atur skill dan talisman-mu, lalu jalankan pencarian.',
+	noSetsFilters: 'Tidak ada set yang cocok dengan filter saat ini.',
+	noSetsFound:
+		'Tidak ada set ditemukan. Coba longgarkan persyaratanmu (lebih sedikit skill, lebih banyak poin talisman, atau izinkan zirah rarity lebih tinggi).',
+	backToTop: 'Kembali ke atas',
+	negativeOn: 'Mode skill negatif aktif ⚔',
+	negativeOff: 'Mode skill negatif nonaktif',
+	selectAtLeastOne: 'Pilih setidaknya satu skill target.',
+	needCharm:
+		'Tambahkan minimal satu talisman, atau aktifkan set "tanpa talisman" atau "talisman mungkin".',
+	tooManyCombos:
+		'Terlalu banyak kombinasi untuk diperiksa menyeluruh. Menampilkan hasil terbaik sejauh ini — coba longgarkan skill-mu atau tambahkan talisman yang lebih kuat.',
+	importNone: 'Tidak ada talisman yang ditemukan di save itu.',
+	importFail: 'Tidak dapat membaca file itu. Mungkin bukan Save.BIN MHP3rd yang valid.',
+	imported: '{n} talisman diimpor dari {file}.',
+	searchFailed: 'Pencarian gagal.',
+	progressStarting: 'Memulai…',
+	combinationLimit: 'batas kombinasi',
+	noSkills: 'Tidak ada skill',
+	possibleSuffix: 'mungkin ({mode})',
+	nCharms: '{n} talisman',
+	noCharms: 'tanpa talisman',
+	extraNoCharm: ' · +tanpa talisman',
+	noWeaponSlots: 'tanpa slot',
+	nWeaponSlots: '{n} slot',
+	mostSearched: 'Paling sering dicari',
+	topSetsEmpty: 'Set skill yang paling sering dicari semua pengunjung akan muncul di sini.',
+	searchedNTimes: 'dicari {n}×',
+	foundBug: 'Menemukan bug?',
+	reportOnDiscord: 'Laporkan di Discord',
+	enjoyProject: 'Suka dengan proyek ini?',
+	starOnGitHub: 'Berikan bintang di GitHub',
+	downloadLatest: 'Unduh versi terbaru:',
+	goToReleases: 'Buka Releases',
+	youMayAlsoLike: 'Kamu mungkin juga menyukai',
+	mhfuLink: 'Pencari Set Armor MHFU',
+	footer:
+		"Data diekstrak dari Athena's ASS untuk Monster Hunter Portable 3rd. Tidak berafiliasi dengan Capcom.",
+	part: 'Bagian',
+	piece: 'Potongan',
+	slots: 'Slot',
+	def: 'Def',
+	rarity: 'Rarity',
+	stats: 'Stat:',
+	defBase: 'Def dasar',
+	defMax: 'Def maks',
+	difficulty: 'Kesulitan',
+	charmLabel: 'Talisman:',
+	weaponSlotsLabel: 'Slot senjata:',
+	used: 'Digunakan:',
+	decorationsLabel: 'Dekorasi:',
+	skillPoints: 'Poin skill:',
+	materials: 'Material:',
+	copySet: 'Salin set',
+	exportImage: 'Ekspor gambar',
+	exportImageTitle: 'Ekspor sebagai gambar',
+	copyTextHeader: 'MHP3 Set Armor #{n} — Pertahanan {def}',
+	copyTextCharm: 'Talisman: {v}',
+	copyTextNone: 'Tidak ada',
+	copyTextWeaponSlots: 'Slot senjata: {n}',
+	copyTextDecorations: 'Dekorasi: {v}',
+	copyTextSkills: 'Skill: {v}',
+	copyTextNegative: 'Skill negatif: {v}',
+	copyTextMaterials: 'Material: {v}',
+	possibleBadge: 'mungkin',
+	notOwnedPossible: 'bukan milikmu — talisman mungkin',
+	torsoUp: 'Torso Up',
+	unnamed: '(tanpa nama)',
+	charmFallback: 'Talisman',
+	useInSearch: 'Gunakan dalam pencarian',
+	charmNamePlaceholder: 'Nama talisman (opsional)',
+	removeCharm: 'Hapus',
+	slotsLabel: 'Slot',
+	skill1: 'Skill 1…',
+	skill2: 'Skill 2…',
+	secondSkill: '+ skill kedua',
+	removeCharmAria: 'Hapus talisman',
+	removeSecondSkillAria: 'Hapus skill kedua',
+	tablesAria: 'Di tabel talisman mana talisman ini berada?',
+	charmTables: 'Tabel talisman',
+	notInTables: 'Talisman ini tidak ada di tabel talisman resmi MHP3rd.',
+	anyTable: 'Bisa didapat di salah satu dari {n} tabel talisman game ini.',
+	onlyTables: 'Hanya bisa didapat di tabel talisman:',
+	randomTableNote:
+		'Game memilih tabel talisman aktifmu secara acak setiap kali kamu memulai MHP3rd.',
+	phasePreparing: 'Menyiapkan…',
+	phasePruned: 'Menyaring {n} talisman',
+	phaseAborted: 'Dibatalkan',
+	phaseSearchingNoCharm: 'Mencari (tanpa talisman)',
+	phaseSearching: 'Mencari {name}',
+	phaseStoppedCombos: 'Berhenti (batas kombinasi)',
+	phaseDone: 'Selesai',
+	phaseStoppedNodes: 'Berhenti (batas node tercapai)'
+};
+
+const ptBr: typeof en = {
+	appName: 'MHP3 Armor Set Search',
+	seoTitle:
+		'Buscador de Sets MHP3 | Montador de Sets e Calculadora de Habilidades de Monster Hunter Portable 3rd',
+	tagline:
+		"Um buscador de sets para Monster Hunter Portable 3rd (estilo Athena's), alimentado por dados do Athena's ASS.",
+	metaDescription:
+		'Busca gratuita de sets e habilidades para Monster Hunter Portable 3rd (MHP3). Encontre os melhores sets para suas habilidades, talismãs e slots de arma em segundos.',
+	targetSkills: 'Habilidades alvo',
+	noSkillsSelected:
+		'Nenhuma habilidade selecionada. Escolha as habilidades que quer ativar no seu set.',
+	addSkills: 'Adicionar habilidades…',
+	closeSkillList: 'Fechar lista de habilidades',
+	searchSkills: 'Buscar habilidades…',
+	skillCategory: 'Categoria de habilidade',
+	all: 'Todas',
+	remove: 'Remover',
+	charms: 'Talismãs',
+	hideList: 'Ocultar lista',
+	showList: 'Mostrar lista',
+	addCharm: '+ Adicionar talismã',
+	removeAll: 'Remover todos',
+	charmsHint: 'Informe os talismãs que você possui. A busca criará sets usando um deles.',
+	importCharms: 'Importar talismãs de um Save.BIN do MHP3rd',
+	charmsHidden: '{n} talismã(ns) ocultos. Use "Mostrar lista" acima para revisá-los.',
+	includeNoCharm: 'Também buscar sets sem talismã',
+	possibleCharms: 'Talismãs possíveis',
+	off: 'Não',
+	oneSkill: '1 habilidade',
+	twoSkills: '2 habilidades',
+	slotted: 'Com slot',
+	possibleHint:
+		'Adiciona talismãs reais das tabelas oficiais do MHP3rd, então os resultados mostram qual talismã cada set precisa — até os que você ainda não tem.',
+	options: 'Opções',
+	weaponSlots: 'Slots da arma',
+	gender: 'Gênero',
+	hunterType: 'Tipo de caçador',
+	maxRarity: 'Raridade máx',
+	maxHr: 'Exigência de HR máx',
+	villageProgress: 'Progresso de missões da vila',
+	villageHint:
+		'Armaduras obtidas neste rank de vila são sempre incluídas; sets exclusivos de guild ainda exigem seu HR.',
+	usePiercings: 'Usar piercings (Sword Saint, Barrage)',
+	history: 'Histórico',
+	clear: 'Limpar',
+	historyEmpty: 'Suas últimas buscas aparecerão aqui.',
+	searchSets: 'Buscar sets',
+	searching: 'Buscando…',
+	stop: 'Parar',
+	found: '{n} encontrados',
+	results: 'Resultados',
+	setsCount: '{n} set(ns)',
+	ofTotal: '(de {total})',
+	searchingShort: '· buscando…',
+	noNegative: 'Sem habilidades negativas',
+	sortDefMax: 'Def máx',
+	sortDefBase: 'Def base',
+	sortFire: 'Fogo',
+	sortWater: 'Água',
+	sortIce: 'Gelo',
+	sortThunder: 'Trovão',
+	sortDragon: 'Dragão',
+	sortDifficulty: 'Dificuldade',
+	sortRarity: 'Raridade',
+	sortSlotsLeft: 'Slots vagos',
+	descTitle: 'Decrescente (do maior para o menor)',
+	ascTitle: 'Crescente (do menor para o maior)',
+	desc: 'Desc',
+	asc: 'Cresc',
+	filterByCharm: 'Filtrar por talismã',
+	allCharms: 'Todos os talismãs',
+	noCharmOption: 'Sem talismã',
+	advancedSearch: 'Busca avançada',
+	advancedHint: 'Desmarque uma peça para ver apenas sets que não precisam dela',
+	selectAll: 'Selecionar tudo',
+	unselectAll: 'Desmarcar tudo',
+	noneUsed: 'Nenhuma usada.',
+	decorationsGems: 'Decorações (joias)',
+	emptyState: 'Configure suas habilidades e talismãs e execute uma busca.',
+	noSetsFilters: 'Nenhum set corresponde aos filtros atuais.',
+	noSetsFound:
+		'Nenhum set encontrado. Tente afrouxar seus requisitos (menos habilidades, mais pontos de talismã ou permitir armaduras de raridade maior).',
+	backToTop: 'Voltar ao topo',
+	negativeOn: 'Modo de habilidades negativas ativado ⚔',
+	negativeOff: 'Modo de habilidades negativas desativado',
+	selectAtLeastOne: 'Selecione pelo menos uma habilidade alvo.',
+	needCharm: 'Adicione pelo menos um talismã, ou ative sets "sem talismã" ou "talismã possível".',
+	tooManyCombos:
+		'Combinações demais para verificar tudo. Mostrando o melhor encontrado até agora — tente afrouxar suas habilidades ou adicionar um talismã mais forte.',
+	importNone: 'Nenhum talismã encontrado nesse save.',
+	importFail: 'Não foi possível ler esse arquivo. Talvez não seja um Save.BIN válido do MHP3rd.',
+	imported: '{n} talismã(ns) importados de {file}.',
+	searchFailed: 'A busca falhou.',
+	progressStarting: 'Começando…',
+	combinationLimit: 'limite de combinações',
+	noSkills: 'Sem habilidades',
+	possibleSuffix: 'possível ({mode})',
+	nCharms: '{n} talismã(ns)',
+	noCharms: 'sem talismãs',
+	extraNoCharm: ' · +sem talismã',
+	noWeaponSlots: 'sem slots',
+	nWeaponSlots: '{n} slot(s)',
+	mostSearched: 'Mais buscados',
+	topSetsEmpty:
+		'Os conjuntos de habilidades mais buscados por todos os visitantes aparecerão aqui.',
+	searchedNTimes: 'buscado {n}×',
+	foundBug: 'Encontrou um bug?',
+	reportOnDiscord: 'Reporte no Discord',
+	enjoyProject: 'Gostou do projeto?',
+	starOnGitHub: 'Dê uma estrela no GitHub',
+	downloadLatest: 'Baixe a versão mais recente:',
+	goToReleases: 'Ir para Releases',
+	youMayAlsoLike: 'Você também pode gostar',
+	mhfuLink: 'Buscador de Sets do MHFU',
+	footer:
+		"Dados extraídos do Athena's ASS para Monster Hunter Portable 3rd. Sem afiliação com a Capcom.",
+	part: 'Peça',
+	piece: 'Parte',
+	slots: 'Slots',
+	def: 'Def',
+	rarity: 'Raridade',
+	stats: 'Status:',
+	defBase: 'Def base',
+	defMax: 'Def máx',
+	difficulty: 'Dificuldade',
+	charmLabel: 'Talismã:',
+	weaponSlotsLabel: 'Slots da arma:',
+	used: 'Usados:',
+	decorationsLabel: 'Decorações:',
+	skillPoints: 'Pontos de habilidade:',
+	materials: 'Materiais:',
+	copySet: 'Copiar set',
+	exportImage: 'Exportar imagem',
+	exportImageTitle: 'Exportar como imagem',
+	copyTextHeader: 'MHP3 Set de Armadura #{n} — Defesa {def}',
+	copyTextCharm: 'Talismã: {v}',
+	copyTextNone: 'Nenhum',
+	copyTextWeaponSlots: 'Slots da arma: {n}',
+	copyTextDecorations: 'Decorações: {v}',
+	copyTextSkills: 'Habilidades: {v}',
+	copyTextNegative: 'Habilidades negativas: {v}',
+	copyTextMaterials: 'Materiais: {v}',
+	possibleBadge: 'possível',
+	notOwnedPossible: 'não é seu — talismã possível',
+	torsoUp: 'Torso Up',
+	unnamed: '(sem nome)',
+	charmFallback: 'Talismã',
+	useInSearch: 'Usar na busca',
+	charmNamePlaceholder: 'Nome do talismã (opcional)',
+	removeCharm: 'Remover',
+	slotsLabel: 'Slots',
+	skill1: 'Habilidade 1…',
+	skill2: 'Habilidade 2…',
+	secondSkill: '+ segunda habilidade',
+	removeCharmAria: 'Remover talismã',
+	removeSecondSkillAria: 'Remover segunda habilidade',
+	tablesAria: 'Em quais tabelas de talismã este talismã está?',
+	charmTables: 'Tabelas de talismã',
+	notInTables: 'Este talismã não está nas tabelas oficiais do MHP3rd.',
+	anyTable: 'Obtível em qualquer uma das {n} tabelas de talismã do jogo.',
+	onlyTables: 'Só é obtível na(s) tabela(s) de talismã:',
+	randomTableNote:
+		'O jogo escolhe sua tabela de talismã ativa aleatoriamente toda vez que você inicia o MHP3rd.',
+	phasePreparing: 'Preparando…',
+	phasePruned: '{n} talismã(ns) descartados',
+	phaseAborted: 'Cancelado',
+	phaseSearchingNoCharm: 'Buscando (sem talismã)',
+	phaseSearching: 'Buscando {name}',
+	phaseStoppedCombos: 'Parado (limite de combinações)',
+	phaseDone: 'Concluído',
+	phaseStoppedNodes: 'Parado (limite de nós atingido)'
+};
+
+const dicts: Record<Locale, Record<string, string>> = { en, es, id, 'pt-br': ptBr };
 
 /** Translate a UI string, with optional {var} interpolation. */
 export function t(key: string, vars?: Record<string, string | number>): string {

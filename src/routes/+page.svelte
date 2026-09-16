@@ -730,8 +730,39 @@
 </script>
 
 <svelte:head>
-	<title>{t('appName')}</title>
+	<title>{t('seoTitle')}</title>
 	<meta name="description" content={t('metaDescription')} />
+	<link rel="canonical" href="https://mhp3csc.vercel.app/" />
+	<meta property="og:title" content={t('seoTitle')} />
+	<meta property="og:description" content={t('metaDescription')} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://mhp3csc.vercel.app/" />
+	<meta property="og:image" content="https://mhp3csc.vercel.app/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:site_name" content="MHP3 Armor Set Search" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={t('seoTitle')} />
+	<meta name="twitter:description" content={t('metaDescription')} />
+	<meta name="twitter:image" content="https://mhp3csc.vercel.app/og-image.png" />
+	<link rel="alternate" hreflang="en" href="https://mhp3csc.vercel.app/" />
+	<link rel="alternate" hreflang="es" href="https://mhp3csc.vercel.app/?lang=es" />
+	<link rel="alternate" hreflang="id" href="https://mhp3csc.vercel.app/?lang=id" />
+	<link rel="alternate" hreflang="pt-br" href="https://mhp3csc.vercel.app/?lang=pt-br" />
+	<link rel="alternate" hreflang="x-default" href="https://mhp3csc.vercel.app/" />
+	<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "WebApplication",
+			"name": "MHP3 Armor Set Search",
+			"url": "https://mhp3csc.vercel.app/",
+			"applicationCategory": "GameApplication",
+			"operatingSystem": "Any",
+			"description": "Armor set and charm skill calculator for Monster Hunter Portable 3rd",
+			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+			"inLanguage": ["en", "es"]
+		}
+	</script>
 </svelte:head>
 
 <div class="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">

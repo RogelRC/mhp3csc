@@ -2,9 +2,11 @@
 	import { getLocale, setLocale, type Locale } from '$lib/i18n/i18n.svelte';
 
 	const uid = $props.id();
-	const options: { value: Locale; label: string }[] = [
-		{ value: 'en', label: 'EN' },
-		{ value: 'es', label: 'ES' }
+	const options: { value: Locale; label: string; name: string }[] = [
+		{ value: 'en', label: 'EN', name: 'English' },
+		{ value: 'es', label: 'ES', name: 'Español' },
+		{ value: 'id', label: 'ID', name: 'Bahasa Indonesia' },
+		{ value: 'pt-br', label: 'PT', name: 'Português (Brasil)' }
 	];
 </script>
 
@@ -18,7 +20,7 @@
 			type="button"
 			onclick={() => setLocale(o.value)}
 			aria-pressed={getLocale() === o.value}
-			title={o.value === 'en' ? 'English' : 'Español'}
+			{...{ title: o.name }}
 			class="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold transition-colors
 				{getLocale() === o.value
 				? 'bg-amber-500/20 text-amber-300'
@@ -46,12 +48,25 @@
 						<path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
 					</g>
 				</svg>
-			{:else}
+			{:else if o.value === 'es'}
 				<!-- Spain -->
 				<svg viewBox="0 0 60 30" class="h-3.5 w-6 rounded-[2px]" aria-hidden="true">
 					<rect width="60" height="30" fill="#F1BF00" />
 					<rect width="60" height="7.5" fill="#AA151B" />
 					<rect y="22.5" width="60" height="7.5" fill="#AA151B" />
+				</svg>
+			{:else if o.value === 'id'}
+				<!-- Indonesia -->
+				<svg viewBox="0 0 60 30" class="h-3.5 w-6 rounded-[2px]" aria-hidden="true">
+					<rect width="60" height="15" fill="#CE1126" />
+					<rect y="15" width="60" height="15" fill="#FFF" />
+				</svg>
+			{:else}
+				<!-- Brazil -->
+				<svg viewBox="0 0 60 30" class="h-3.5 w-6 rounded-[2px]" aria-hidden="true">
+					<rect width="60" height="30" fill="#009C3B" />
+					<polygon points="30,0 60,15 30,30 0,15" fill="#FFDF00" />
+					<circle cx="30" cy="15" r="5" fill="#002776" />
 				</svg>
 			{/if}
 			{o.label}
