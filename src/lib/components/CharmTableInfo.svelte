@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { CHARM_TABLE_COUNT, charmProfileTables } from '$lib/mh3/charmTables';
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { CHARM_TABLE_COUNT, charmProfileTables } from '#lib/mh3/charmTables';
+	import { t } from '#lib/i18n/i18n.svelte';
 
 	let {
 		charm

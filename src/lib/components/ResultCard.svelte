@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { SetResult } from '$lib/types';
-	import { aggregateSetMaterials, formatSkillPoints, rarityColor } from '$lib/gameData';
-	import { t, tr } from '$lib/i18n/i18n.svelte';
+	import type { SetResult } from '#lib/types';
+	import { aggregateSetMaterials, formatSkillPoints, rarityColor } from '#lib/gameData';
+	import { t, tr } from '#lib/i18n/i18n.svelte';
 	import CharmTableInfo from './CharmTableInfo.svelte';
 
 	let { result, index }: { result: SetResult; index: number } = $props();
@@ -129,9 +129,9 @@
 				<span class="min-w-0 flex-1 truncate text-xs text-zinc-500" title={result.charm.name}>
 					{result.charm.name || t('charmFallback')} · {result.charm.slots}◯
 					{#if result.charm.hypothetical}
-						<span class="ml-1 rounded bg-sky-500/15 px-1 text-[10px] text-sky-300"
-							>{t('possibleBadge')}</span
-						>
+						<span class="ml-1 rounded bg-sky-500/15 px-1 text-[10px] text-sky-300">
+							{t('possibleBadge')}
+						</span>
 					{/if}
 				</span>
 			{/if}
@@ -158,9 +158,9 @@
 							<td class="py-1 text-zinc-100">
 								{tr(p.name)}
 								{#if p.isTorsoInc}
-									<span class="ml-1 rounded bg-violet-500/15 px-1 text-[10px] text-violet-300"
-										>{t('torsoUp')}</span
-									>
+									<span class="ml-1 rounded bg-violet-500/15 px-1 text-[10px] text-violet-300">
+										{t('torsoUp')}
+									</span>
 								{/if}
 							</td>
 							<td class="py-1 text-zinc-400">{slotsMarkup(p.slots) || '—'}</td>
@@ -226,9 +226,9 @@
 							{/if}
 						</span>
 						{#if result.charm.hypothetical}
-							<span class="ml-1 rounded bg-sky-500/15 px-1 text-[10px] text-sky-300"
-								>{t('notOwnedPossible')}</span
-							>
+							<span class="ml-1 rounded bg-sky-500/15 px-1 text-[10px] text-sky-300">
+								{t('notOwnedPossible')}
+							</span>
 							<CharmTableInfo charm={result.charm} />
 						{/if}
 					</div>
@@ -260,9 +260,9 @@
 					{#each result.treePoints as tp (tp.tree)}
 						<span class="text-zinc-300">
 							{tr(tp.tree)}
-							<span class={tp.points >= 0 ? 'text-emerald-400' : 'text-red-400'}
-								>{tp.points >= 0 ? '+' : ''}{tp.points}</span
-							>
+							<span class={tp.points >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+								{tp.points >= 0 ? '+' : ''}{tp.points}
+							</span>
 						</span>
 					{/each}
 				</div>

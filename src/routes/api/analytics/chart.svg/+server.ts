@@ -1,5 +1,5 @@
-import { getAnalyticsSeries } from '$lib/server/analytics';
-import { renderLineChart } from '$lib/server/chart';
+import { getAnalyticsSeries } from '#lib/server/analytics';
+import { renderLineChart } from '#lib/server/chart';
 
 export async function GET() {
 	const series = await getAnalyticsSeries();

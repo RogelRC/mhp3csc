@@ -1,5 +1,11 @@
 import { Redis } from '@upstash/redis';
-import { env } from '$env/dynamic/private';
+import {
+	KV_REST_API_URL,
+	KV_REST_API_TOKEN,
+	VERCEL_TOKEN,
+	VERCEL_PROJECT_ID,
+	VERCEL_TEAM_ID
+} from '$app/env/private';
 
 export interface AnalyticsResult {
 	visitors: number | null;
@@ -29,8 +35,8 @@ const CACHE_TTL = 300; // seconds
 let kv: Redis | null | undefined;
 function getKv(): Redis | null {
 	if (kv !== undefined) return kv;
-	const url = env.KV_REST_API_URL;
-	const token = env.KV_REST_API_TOKEN;
+	const url = KV_REST_API_URL;
+	const token = KV_REST_API_TOKEN;
 	if (!url || !token) {
 		kv = null;
 		return kv;
@@ -74,8 +80,8 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 		}
 	}
 
-	const token = env.VERCEL_TOKEN;
-	const projectId = env.VERCEL_PROJECT_ID;
+	const token = VERCEL_TOKEN;
+	const projectId = VERCEL_PROJECT_ID;
 	if (!token || !projectId) {
 		return {
 			visitors: null,
@@ -86,7 +92,7 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 		};
 	}
 
-	const teamId = env.VERCEL_TEAM_ID;
+	const teamId = VERCEL_TEAM_ID;
 	const since = new Date(Date.now() - WINDOW_DAYS * 86_400_000).toISOString();
 	const until = new Date().toISOString();
 	const params = new URLSearchParams({ projectId, since, until });
@@ -145,8 +151,8 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
  * totals so the values stay consistent with the badges.
  */
 export async function getAnalyticsSeries(): Promise<AnalyticsSeries> {
-	const token = env.VERCEL_TOKEN;
-	const projectId = env.VERCEL_PROJECT_ID;
+	const token = VERCEL_TOKEN;
+	const projectId = VERCEL_PROJECT_ID;
 	if (!token || !projectId) {
 		return {
 			points: [],
@@ -156,7 +162,7 @@ export async function getAnalyticsSeries(): Promise<AnalyticsSeries> {
 	}
 
 	const days = 30;
-	const teamId = env.VERCEL_TEAM_ID;
+	const teamId = VERCEL_TEAM_ID;
 	const since = new Date(Date.now() - days * 86_400_000).toISOString();
 	const until = new Date().toISOString();
 	const params = new URLSearchParams({ projectId, since, until, by: 'day' });

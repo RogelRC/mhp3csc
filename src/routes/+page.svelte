@@ -1,8 +1,8 @@
 <script lang="ts">
-	import CharmCard from '$lib/components/CharmCard.svelte';
-	import ResultCard from '$lib/components/ResultCard.svelte';
-	import LanguageSelector from '$lib/components/LanguageSelector.svelte';
-	import { t, tr, trPhase, getLocale } from '$lib/i18n/i18n.svelte';
+	import CharmCard from '#lib/components/CharmCard.svelte';
+	import ResultCard from '#lib/components/ResultCard.svelte';
+	import LanguageSelector from '#lib/components/LanguageSelector.svelte';
+	import { t, tr, trPhase, getLocale } from '#lib/i18n/i18n.svelte';
 	import {
 		armors,
 		decorations,
@@ -11,13 +11,13 @@
 		SKILL_CATEGORIES,
 		treeCategory,
 		formatSkillPoints
-	} from '$lib/gameData';
-	import { runSearch } from '$lib/search';
-	import type { PossibleCharmMode } from '$lib/search';
-	import { decryptSaveFile } from '$lib/mh3/saveCipher';
-	import { parseCharmEntries } from '$lib/mh3/charmParser';
-	import { charmNameForRarity } from '$lib/mh3/charmTable';
-	import { charmSkillTree } from '$lib/mh3/skillTable';
+	} from '#lib/gameData';
+	import { runSearch } from '#lib/search';
+	import type { PossibleCharmMode } from '#lib/search';
+	import { decryptSaveFile } from '#lib/mh3/saveCipher';
+	import { parseCharmEntries } from '#lib/mh3/charmParser';
+	import { charmNameForRarity } from '#lib/mh3/charmTable';
+	import { charmSkillTree } from '#lib/mh3/skillTable';
 	import type {
 		ArmorPart,
 		Charm,
@@ -25,7 +25,7 @@
 		SearchSettings,
 		SetResult,
 		SkillTarget
-	} from '$lib/types';
+	} from '#lib/types';
 
 	interface SearchHistoryEntry {
 		id: string;
@@ -749,6 +749,7 @@
 	<link rel="alternate" hreflang="es" href="https://mhp3csc.vercel.app/?lang=es" />
 	<link rel="alternate" hreflang="id" href="https://mhp3csc.vercel.app/?lang=id" />
 	<link rel="alternate" hreflang="pt-br" href="https://mhp3csc.vercel.app/?lang=pt-br" />
+	<link rel="alternate" hreflang="fil" href="https://mhp3csc.vercel.app/?lang=fil" />
 	<link rel="alternate" hreflang="x-default" href="https://mhp3csc.vercel.app/" />
 	<script type="application/ld+json">
 		{
@@ -760,7 +761,7 @@
 			"operatingSystem": "Any",
 			"description": "Armor set and charm skill calculator for Monster Hunter Portable 3rd",
 			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-			"inLanguage": ["en", "es"]
+			"inLanguage": ["en", "es", "id", "pt-br", "fil"]
 		}
 	</script>
 </svelte:head>
@@ -878,9 +879,9 @@
 														: ''}"
 											>
 												<span>{tr(s.name)}</span>
-												<span class={s.points < 0 ? 'text-red-500/70' : 'text-zinc-500'}
-													>{s.points < 0 ? s.points : `+${s.points}`}</span
-												>
+												<span class={s.points < 0 ? 'text-red-500/70' : 'text-zinc-500'}>
+													{s.points < 0 ? s.points : `+${s.points}`}
+												</span>
 											</button>
 										{/each}
 									</div>
@@ -1110,8 +1111,9 @@
 							</h2>
 							<span
 								class="text-xs text-zinc-400 transition-transform {showHistory ? 'rotate-180' : ''}"
-								>▾</span
 							>
+								▾
+							</span>
 						</span>
 						{#if history.length > 0}
 							<button
@@ -1171,8 +1173,9 @@
 							</h2>
 							<span
 								class="text-xs text-zinc-400 transition-transform {showTopSets ? 'rotate-180' : ''}"
-								>▾</span
 							>
+								▾
+							</span>
 						</span>
 					</div>
 
@@ -1200,13 +1203,15 @@
 														? 'bg-zinc-300 text-zinc-800'
 														: rank === 3
 															? 'bg-[#b87333] text-white'
-															: 'bg-zinc-800 text-zinc-400'}">{rank}</span
+															: 'bg-zinc-800 text-zinc-400'}"
 											>
+												{rank}
+											</span>
 											<span class="min-w-0 flex-1">
 												<span class="block text-zinc-200">{topSetLabelFor(ts)}</span>
 												<span class="block text-[10px] text-zinc-500">
-													{t('searchedNTimes', { n: ts.count })}</span
-												>
+													{t('searchedNTimes', { n: ts.count })}
+												</span>
 											</span>
 										</button>
 									{/each}

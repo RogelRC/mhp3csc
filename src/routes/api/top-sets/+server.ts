@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getTopSets } from '$lib/server/topSets';
+import { getTopSets } from '#lib/server/topSets';
 
 export async function GET() {
 	return json(await getTopSets(), {

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { recordSearch } from '$lib/server/topSets';
-import type { RecordSearchInput } from '$lib/server/topSets';
+import { recordSearch } from '#lib/server/topSets';
+import type { RecordSearchInput } from '#lib/server/topSets';
 
 export async function POST({ request }) {
 	try {

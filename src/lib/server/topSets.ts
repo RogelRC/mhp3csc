@@ -1,5 +1,5 @@
 import { Redis } from '@upstash/redis';
-import { env } from '$env/dynamic/private';
+import { KV_REST_API_URL, KV_REST_API_TOKEN } from '$app/env/private';
 import { createHash } from 'node:crypto';
 
 export interface StoredCharmSkill {
@@ -45,9 +45,9 @@ const MAX_TOP = 10;
 let kv: Redis | null | undefined;
 function getKv(): Redis | null {
 	if (kv !== undefined) return kv;
-	// $env/dynamic/private reads from .env in dev (via Vite) and process.env in prod.
-	const url = env.KV_REST_API_URL;
-	const token = env.KV_REST_API_TOKEN;
+	// $app/env/private reads from .env in dev (via Vite) and process.env in prod.
+	const url = KV_REST_API_URL;
+	const token = KV_REST_API_TOKEN;
 	if (!url || !token) {
 		console.error('Upstash Redis not configured: missing KV_REST_API_URL/KV_REST_API_TOKEN');
 		kv = null;

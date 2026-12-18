@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Charm } from '$lib/types';
-	import { SKILL_TREE_NAMES } from '$lib/gameData';
-	import { t, tr } from '$lib/i18n/i18n.svelte';
+	import type { Charm } from '#lib/types';
+	import { SKILL_TREE_NAMES } from '#lib/gameData';
+	import { t, tr } from '#lib/i18n/i18n.svelte';
 
 	let { charm, onremove }: { charm: Charm; onremove: () => void } = $props();
 

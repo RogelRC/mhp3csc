@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getAnalytics } from '$lib/server/analytics';
+import { getAnalytics } from '#lib/server/analytics';
 
 export async function GET() {
 	const analytics = await getAnalytics();

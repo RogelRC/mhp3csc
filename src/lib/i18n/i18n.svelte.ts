@@ -1,18 +1,21 @@
 import esNames from './es-names.json';
 
-export type Locale = 'en' | 'es' | 'id' | 'pt-br';
+export type Locale = 'en' | 'es' | 'id' | 'pt-br' | 'fil';
 
 const LS_KEY = 'mhp3csc:lang';
+const LOCALES: readonly Locale[] = ['en', 'es', 'id', 'pt-br', 'fil'];
+
+function isLocale(value: string | null): value is Locale {
+	return value !== null && (LOCALES as readonly string[]).includes(value);
+}
 
 function initialLocale(): Locale {
 	if (typeof window === 'undefined') return 'en';
 	try {
 		const urlLang = new URLSearchParams(window.location.search).get('lang');
-		if (urlLang === 'en' || urlLang === 'es' || urlLang === 'id' || urlLang === 'pt-br') {
-			return urlLang;
-		}
+		if (isLocale(urlLang)) return urlLang;
 		const saved = window.localStorage.getItem(LS_KEY);
-		return saved === 'es' || saved === 'id' || saved === 'pt-br' ? saved : 'en';
+		return isLocale(saved) ? saved : 'en';
 	} catch {
 		return 'en';
 	}
@@ -768,7 +771,183 @@ const ptBr: typeof en = {
 	phaseStoppedNodes: 'Parado (limite de nós atingido)'
 };
 
-const dicts: Record<Locale, Record<string, string>> = { en, es, id, 'pt-br': ptBr };
+const fil: typeof en = {
+	appName: 'MHP3 Armor Set Search',
+	seoTitle:
+		'MHP3 Armor Set Search | Set Builder at Skill Calculator para sa Monster Hunter Portable 3rd',
+	tagline:
+		"Isang set searcher para sa Monster Hunter Portable 3rd (estilong Athena's), gamit ang data mula sa Athena's ASS.",
+	metaDescription:
+		'Libreng paghahanap ng armor set at skill para sa Monster Hunter Portable 3rd (MHP3). Hanapin ang pinakamagandang set para sa iyong mga skill, talisman, at weapon slot sa ilang segundo.',
+	targetSkills: 'Mga target na skill',
+	noSkillsSelected:
+		'Walang napiling skill. Piliin ang mga skill na gusto mong i-activate sa iyong set.',
+	addSkills: 'Magdagdag ng skill…',
+	closeSkillList: 'Isara ang listahan ng skill',
+	searchSkills: 'Maghanap ng skill…',
+	skillCategory: 'Kategorya ng skill',
+	all: 'Lahat',
+	remove: 'Alisin',
+	charms: 'Mga talisman',
+	hideList: 'Itago ang listahan',
+	showList: 'Ipakita ang listahan',
+	addCharm: '+ Magdagdag ng talisman',
+	removeAll: 'Alisin lahat',
+	charmsHint:
+		'Ilagay ang mga talisman na mayroon ka. Gagamit ang paghahanap ng isa sa mga ito sa pagbuo ng set.',
+	importCharms: 'Mag-import ng talisman mula sa MHP3rd Save.BIN',
+	charmsHidden:
+		'{n} talisman ang nakatago. Gamitin ang "Ipakita ang listahan" sa itaas para suriin.',
+	includeNoCharm: 'Hanapin din ang mga set na walang talisman',
+	possibleCharms: 'Mga posibleng talisman',
+	off: 'Naka-off',
+	oneSkill: '1 skill',
+	twoSkills: '2 skill',
+	slotted: 'May slot',
+	possibleHint:
+		'Nagdadagdag ng totoong talisman mula sa opisyal na charm table ng MHP3rd, para malaman mo kung anong talisman ang kailangan ng bawat set — kahit hindi mo pa ito hawak.',
+	options: 'Mga opsyon',
+	weaponSlots: 'Mga slot ng weapon',
+	gender: 'Kasarian',
+	hunterType: 'Uri ng hunter',
+	maxRarity: 'Max rarity',
+	maxHr: 'Max na kailangang HR',
+	villageProgress: 'Progress ng village quest',
+	villageHint:
+		'Palaging kasama ang mga armor na makukuha sa rank ng village quest na ito; ang mga guild-exclusive na set ay kailangan pa rin ng kanilang HR.',
+	usePiercings: 'Gamitin ang piercings (Sword Saint, Barrage)',
+	history: 'Kasaysayan',
+	clear: 'Burahin',
+	historyEmpty: 'Lalabas dito ang iyong mga huling paghahanap.',
+	searchSets: 'Maghanap ng set',
+	searching: 'Naghahanap…',
+	stop: 'Itigil',
+	found: '{n} nahanap',
+	results: 'Mga resulta',
+	setsCount: '{n} set',
+	ofTotal: '(sa {total})',
+	searchingShort: '· naghahanap…',
+	noNegative: 'Walang negative na skill',
+	sortDefMax: 'Def max',
+	sortDefBase: 'Def base',
+	sortFire: 'Apoy',
+	sortWater: 'Tubig',
+	sortIce: 'Yelo',
+	sortThunder: 'Kuryente',
+	sortDragon: 'Dragon',
+	sortDifficulty: 'Hirap',
+	sortRarity: 'Rarity',
+	sortSlotsLeft: 'Bakanteng slot',
+	descTitle: 'Pababa (mataas hanggang mababa)',
+	ascTitle: 'Pataas (mababa hanggang mataas)',
+	desc: 'Pababa',
+	asc: 'Pataas',
+	filterByCharm: 'I-filter ayon sa talisman',
+	allCharms: 'Lahat ng talisman',
+	noCharmOption: 'Walang talisman',
+	advancedSearch: 'Advanced na paghahanap',
+	advancedHint:
+		'Alisin ang check ng isang piraso para makita lang ang mga set na hindi ito kailangan',
+	selectAll: 'Piliin lahat',
+	unselectAll: 'Alisin ang lahat ng pinili',
+	noneUsed: 'Walang ginamit.',
+	decorationsGems: 'Mga dekorasyon (hiyas)',
+	emptyState: 'I-set up ang iyong mga skill at talisman, tapos maghanap.',
+	noSetsFilters: 'Walang set na tumutugma sa kasalukuyang filter.',
+	noSetsFound:
+		'Walang nahanap na set. Subukang luwagan ang iyong mga kailangan (mas kaunting skill, mas maraming talisman points, o payagan ang mas mataas na rarity na armor).',
+	backToTop: 'Bumalik sa taas',
+	negativeOn: 'Naka-on ang negative skill mode ⚔',
+	negativeOff: 'Naka-off ang negative skill mode',
+	selectAtLeastOne: 'Pumili ng at least isang target na skill.',
+	needCharm:
+		'Magdagdag ng at least isang talisman, o i-enable ang "walang talisman" o "posibleng talisman" na set.',
+	tooManyCombos:
+		'Sobrang dami ng kombinasyon para suriin lahat. Ipinapakita ang pinakamaganda sa ngayon — subukang luwagan ang mga skill o magdagdag ng mas malakas na talisman.',
+	importNone: 'Walang talisman na nahanap sa save na iyon.',
+	importFail: 'Hindi mabasa ang file na iyon. Baka hindi valid na MHP3rd Save.BIN ito.',
+	imported: 'Nag-import ng {n} talisman mula sa {file}.',
+	searchFailed: 'Nabigo ang paghahanap.',
+	progressStarting: 'Nagsisimula…',
+	combinationLimit: 'limitasyon ng kombinasyon',
+	noSkills: 'Walang skill',
+	possibleSuffix: 'posible ({mode})',
+	nCharms: '{n} talisman',
+	noCharms: 'walang talisman',
+	extraNoCharm: ' · +walang talisman',
+	noWeaponSlots: 'walang slot',
+	nWeaponSlots: '{n} slot',
+	mostSearched: 'Pinaka-hinanap',
+	topSetsEmpty: 'Lalabas dito ang mga pinaka-hinanap na skill set mula sa lahat ng bisita.',
+	searchedNTimes: 'hinanap {n}×',
+	foundBug: 'Nakahanap ng bug?',
+	reportOnDiscord: 'I-report sa Discord',
+	enjoyProject: 'Gusto mo ang proyekto?',
+	starOnGitHub: 'Bigyan ng star sa GitHub',
+	downloadLatest: 'I-download ang pinakabagong bersyon:',
+	goToReleases: 'Pumunta sa Releases',
+	youMayAlsoLike: 'Baka magustuhan mo rin',
+	mhfuLink: 'MHFU Armor Set Search',
+	footer:
+		"Ang data ay mula sa Athena's ASS para sa Monster Hunter Portable 3rd. Hindi kaugnay ng Capcom.",
+	part: 'Bahagi',
+	piece: 'Piraso',
+	slots: 'Mga slot',
+	def: 'Def',
+	rarity: 'Rarity',
+	stats: 'Stats:',
+	defBase: 'Def base',
+	defMax: 'Def max',
+	difficulty: 'Hirap',
+	charmLabel: 'Talisman:',
+	weaponSlotsLabel: 'Mga slot ng weapon:',
+	used: 'Ginamit:',
+	decorationsLabel: 'Mga dekorasyon:',
+	skillPoints: 'Skill points:',
+	materials: 'Mga materyales:',
+	copySet: 'Kopyahin ang set',
+	exportImage: 'I-export ang larawan',
+	exportImageTitle: 'I-export bilang larawan',
+	copyTextHeader: 'MHP3 Armor Set #{n} — Defense {def}',
+	copyTextCharm: 'Talisman: {v}',
+	copyTextNone: 'Wala',
+	copyTextWeaponSlots: 'Mga slot ng weapon: {n}',
+	copyTextDecorations: 'Mga dekorasyon: {v}',
+	copyTextSkills: 'Mga skill: {v}',
+	copyTextNegative: 'Mga negative skill: {v}',
+	copyTextMaterials: 'Mga materyales: {v}',
+	possibleBadge: 'posible',
+	notOwnedPossible: 'wala sa iyo — posibleng talisman',
+	torsoUp: 'Torso Up',
+	unnamed: '(walang pangalan)',
+	charmFallback: 'Talisman',
+	useInSearch: 'Gamitin sa paghahanap',
+	charmNamePlaceholder: 'Pangalan ng talisman (opsyonal)',
+	removeCharm: 'Alisin',
+	slotsLabel: 'Mga slot',
+	skill1: 'Skill 1…',
+	skill2: 'Skill 2…',
+	secondSkill: '+ pangalawang skill',
+	removeCharmAria: 'Alisin ang talisman',
+	removeSecondSkillAria: 'Alisin ang pangalawang skill',
+	tablesAria: 'Sa aling charm table makikita ang talisman na ito?',
+	charmTables: 'Mga charm table',
+	notInTables: 'Wala ang talisman na ito sa mga opisyal na charm table ng MHP3rd.',
+	anyTable: 'Makukuha sa alinman sa {n} charm table ng laro.',
+	onlyTables: 'Makukuha lamang sa charm table:',
+	randomTableNote:
+		'Random na pinipili ng laro ang aktibong charm table mo tuwing bubuksan mo ang MHP3rd.',
+	phasePreparing: 'Inihahanda…',
+	phasePruned: 'Tinanggal ang {n} talisman',
+	phaseAborted: 'Kanselado',
+	phaseSearchingNoCharm: 'Naghahanap (walang talisman)',
+	phaseSearching: 'Naghahanap ng {name}',
+	phaseStoppedCombos: 'Itinigil (limitasyon ng kombinasyon)',
+	phaseDone: 'Tapos',
+	phaseStoppedNodes: 'Itinigil (naabot ang limitasyon ng node)'
+};
+
+const dicts: Record<Locale, Record<string, string>> = { en, es, id, 'pt-br': ptBr, fil };
 
 /** Translate a UI string, with optional {var} interpolation. */
 export function t(key: string, vars?: Record<string, string | number>): string {
