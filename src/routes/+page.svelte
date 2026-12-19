@@ -737,11 +737,6 @@
 </svelte:head>
 
 <div class="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">
-	<div class="bg-zinc-900/60 md:hidden">
-		<div class="mx-auto flex max-w-7xl justify-center px-4 pt-2">
-			<LanguageSelector />
-		</div>
-	</div>
 	<header class="border-b border-zinc-800 bg-zinc-900/60">
 		<div
 			class="flex items-center justify-center gap-2 border-b border-zinc-800/70 px-4 py-1.5"
@@ -763,6 +758,11 @@
 			<span class="text-[11px] font-semibold tracking-[0.18em] text-amber-400/90 uppercase select-none">
 				{t('cubaFreedom')}
 			</span>
+		</div>
+		<div class="md:hidden">
+			<div class="mx-auto flex max-w-7xl justify-center px-4 pt-2">
+				<LanguageSelector />
+			</div>
 		</div>
 		<div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4">
 			<div
