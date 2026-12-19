@@ -7,7 +7,9 @@ export async function GET() {
 	return new Response(svg, {
 		headers: {
 			'content-type': 'image/svg+xml; charset=utf-8',
-			'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600'
+			'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600',
+			'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+			'x-content-type-options': 'nosniff'
 		}
 	});
 }

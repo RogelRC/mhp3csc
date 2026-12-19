@@ -30,7 +30,14 @@ export interface AnalyticsSeries {
 }
 
 const CACHE_KEY = 'mhp3csc:analytics';
+const SERIES_CACHE_KEY = 'mhp3csc:analytics:series';
 const CACHE_TTL = 300; // seconds
+const UPSTREAM_TIMEOUT_MS = 8000;
+const MAX_SERIES_POINTS = 31;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Hobby plans only expose the latest 31 days of analytics data. */
+const WINDOW_DAYS = 31;
 
 let kv: Redis | null | undefined;
 function getKv(): Redis | null {
@@ -49,8 +56,52 @@ function getKv(): Redis | null {
 	return kv;
 }
 
-/** Hobby plans only expose the latest 31 days of analytics data. */
-const WINDOW_DAYS = 31;
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseMaybeJson(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	try {
+		return JSON.parse(value);
+	} catch {
+		return value;
+	}
+}
+
+function countOrNull(value: unknown): number | null {
+	const n =
+		typeof value === 'number'
+			? value
+			: typeof value === 'string' && value.trim() !== ''
+				? Number(value)
+				: Number.NaN;
+	if (!Number.isFinite(n) || n < 0) return null;
+	return Math.floor(n);
+}
+
+function sanitizePoints(raw: unknown): DailyPoint[] {
+	if (!Array.isArray(raw)) return [];
+	const points: DailyPoint[] = [];
+	for (const row of raw) {
+		if (!isRecord(row)) continue;
+		const source =
+			typeof row.date === 'string'
+				? row.date
+				: typeof row.timestamp === 'string'
+					? row.timestamp
+					: '';
+		const date = source.slice(0, 10);
+		if (!DATE_RE.test(date)) continue;
+		points.push({
+			date,
+			visitors: countOrNull(row.visitors) ?? 0,
+			pageviews: countOrNull(row.pageviews) ?? 0
+		});
+	}
+	points.sort((a, b) => a.date.localeCompare(b.date));
+	return points.slice(-MAX_SERIES_POINTS);
+}
 
 /**
  * Fetches visitors and page views from the Vercel Web Analytics API over the
@@ -62,18 +113,18 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 
 	if (client) {
 		try {
-			const cached = await client.hgetall<{
-				visitors: string;
-				pageviews: string;
-				fetchedAt: string;
-			}>(CACHE_KEY);
-			if (cached?.visitors && cached?.pageviews) {
-				return {
-					visitors: Number(cached.visitors),
-					pageviews: Number(cached.pageviews),
-					fetchedAt: cached.fetchedAt,
-					configured: true
-				};
+			const cached = parseMaybeJson(await client.hgetall<Record<string, unknown>>(CACHE_KEY));
+			if (isRecord(cached)) {
+				const visitors = countOrNull(cached.visitors);
+				const pageviews = countOrNull(cached.pageviews);
+				if (visitors !== null && pageviews !== null) {
+					return {
+						visitors,
+						pageviews,
+						fetchedAt: typeof cached.fetchedAt === 'string' ? cached.fetchedAt : null,
+						configured: true
+					};
+				}
 			}
 		} catch (e) {
 			console.error('Failed to read analytics cache:', e);
@@ -88,7 +139,7 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 			pageviews: null,
 			fetchedAt: null,
 			configured: false,
-			error: 'VERCEL_TOKEN and VERCEL_PROJECT_ID are not configured'
+			error: 'Analytics unavailable'
 		};
 	}
 
@@ -102,29 +153,32 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 		const res = await fetch(
 			`https://api.vercel.com/v1/query/web-analytics/visits/count?${params}`,
 			{
-				headers: { Authorization: `Bearer ${token}` }
+				headers: { Authorization: `Bearer ${token}` },
+				signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
 			}
 		);
 		if (!res.ok) {
 			const body = await res.text().catch(() => '');
+			console.error(`Vercel analytics API responded with ${res.status}: ${body.slice(0, 200)}`);
 			return {
 				visitors: null,
 				pageviews: null,
 				fetchedAt: null,
 				configured: true,
-				error: `Vercel API responded with ${res.status}: ${body.slice(0, 200)}`
+				error: 'Analytics unavailable'
 			};
 		}
-		const json: { data?: { visitors?: number; pageviews?: number } } = await res.json();
-		const visitors = json.data?.visitors ?? null;
-		const pageviews = json.data?.pageviews ?? null;
+		const json = parseMaybeJson(await res.json());
+		const data = isRecord(json) && isRecord(json.data) ? json.data : {};
+		const visitors = countOrNull(data.visitors);
+		const pageviews = countOrNull(data.pageviews);
 		const fetchedAt = new Date().toISOString();
 
-		if (client) {
+		if (client && visitors !== null && pageviews !== null) {
 			try {
 				await client.hset(CACHE_KEY, {
-					visitors: String(visitors ?? ''),
-					pageviews: String(pageviews ?? ''),
+					visitors: String(visitors),
+					pageviews: String(pageviews),
 					fetchedAt
 				});
 				await client.expire(CACHE_KEY, CACHE_TTL);
@@ -135,29 +189,43 @@ export async function getAnalytics(): Promise<AnalyticsResult> {
 
 		return { visitors, pageviews, fetchedAt, configured: true };
 	} catch (e) {
+		console.error('Vercel analytics request failed:', e);
 		return {
 			visitors: null,
 			pageviews: null,
 			fetchedAt: null,
 			configured: true,
-			error: e instanceof Error ? e.message : String(e)
+			error: 'Analytics unavailable'
 		};
 	}
 }
 
 /**
  * Fetches the daily visitors/page views series from the Vercel Web Analytics
- * API over the last 30 days (oldest → newest). Uses the same cache key as the
- * totals so the values stay consistent with the badges.
+ * API over the last 30 days (oldest → newest). The result is cached in Redis so
+ * cache-busting query strings can't hammer the upstream Vercel API.
  */
 export async function getAnalyticsSeries(): Promise<AnalyticsSeries> {
+	const client = getKv();
+
+	if (client) {
+		try {
+			const cached = parseMaybeJson(await client.get<unknown>(SERIES_CACHE_KEY));
+			if (isRecord(cached) && Array.isArray(cached.points)) {
+				return { points: sanitizePoints(cached.points), configured: true };
+			}
+		} catch (e) {
+			console.error('Failed to read analytics series cache:', e);
+		}
+	}
+
 	const token = VERCEL_TOKEN;
 	const projectId = VERCEL_PROJECT_ID;
 	if (!token || !projectId) {
 		return {
 			points: [],
 			configured: false,
-			error: 'VERCEL_TOKEN and VERCEL_PROJECT_ID are not configured'
+			error: 'Analytics unavailable'
 		};
 	}
 
@@ -172,36 +240,38 @@ export async function getAnalyticsSeries(): Promise<AnalyticsSeries> {
 		const res = await fetch(
 			`https://api.vercel.com/v1/query/web-analytics/visits/aggregate?${params}`,
 			{
-				headers: { Authorization: `Bearer ${token}` }
+				headers: { Authorization: `Bearer ${token}` },
+				signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
 			}
 		);
 		if (!res.ok) {
 			const body = await res.text().catch(() => '');
+			console.error(`Vercel analytics API responded with ${res.status}: ${body.slice(0, 200)}`);
 			return {
 				points: [],
 				configured: true,
-				error: `Vercel API responded with ${res.status}: ${body.slice(0, 200)}`
+				error: 'Analytics unavailable'
 			};
 		}
-		const json: {
-			data?: Array<{ timestamp?: string; visitors?: number; pageviews?: number }>;
-		} = await res.json();
+		const json = parseMaybeJson(await res.json());
+		const points = sanitizePoints(isRecord(json) ? json.data : undefined);
 
-		const points: DailyPoint[] = (json.data ?? [])
-			.map((row) => ({
-				date: (row.timestamp ?? '').slice(0, 10),
-				visitors: row.visitors ?? 0,
-				pageviews: row.pageviews ?? 0
-			}))
-			.filter((p) => p.date)
-			.sort((a, b) => a.date.localeCompare(b.date));
+		if (client && points.length > 0) {
+			try {
+				await client.set(SERIES_CACHE_KEY, { points });
+				await client.expire(SERIES_CACHE_KEY, CACHE_TTL);
+			} catch (e) {
+				console.error('Failed to cache analytics series:', e);
+			}
+		}
 
 		return { points, configured: true };
 	} catch (e) {
+		console.error('Vercel analytics series request failed:', e);
 		return {
 			points: [],
 			configured: true,
-			error: e instanceof Error ? e.message : String(e)
+			error: 'Analytics unavailable'
 		};
 	}
 }

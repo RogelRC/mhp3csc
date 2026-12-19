@@ -566,17 +566,6 @@
 		return `${targetPart} · ${weaponPart} · ${tr(h.settings.hunterType || '')}`.trimEnd();
 	}
 
-	// Label for the "most searched" list: charms are personal to each user, so
-	// only the shared constraints (skills, weapon slots, hunter type) are shown.
-	function topSetLabel(): string {
-		const targetPart = targetSkills.map((t) => t.name).join(', ') || 'No skills';
-		const weaponPart =
-			settings.weaponSlots === 0
-				? 'no slots'
-				: `${settings.weaponSlots} slot${settings.weaponSlots === 1 ? '' : 's'}`;
-		return `${targetPart} · ${weaponPart} · ${settings.hunterType}`;
-	}
-
 	// Display label for a stored top set, derived from its data so old entries
 	// with charm-count labels never show charm information.
 	function topSetLabelFor(ts: TopSetEntry): string {
@@ -654,13 +643,7 @@
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
-					label: topSetLabel(),
 					targets: targetSkills.map((t) => ({ ...t })),
-					charms: charms.map((c) => ({
-						...c,
-						skill1: { ...c.skill1 },
-						skill2: c.skill2 ? { ...c.skill2 } : null
-					})),
 					includeNoCharm,
 					possibleMode,
 					settings: settingsNoGender,
@@ -751,19 +734,6 @@
 	<link rel="alternate" hreflang="pt-br" href="https://mhp3csc.vercel.app/?lang=pt-br" />
 	<link rel="alternate" hreflang="fil" href="https://mhp3csc.vercel.app/?lang=fil" />
 	<link rel="alternate" hreflang="x-default" href="https://mhp3csc.vercel.app/" />
-	<script type="application/ld+json">
-		{
-			"@context": "https://schema.org",
-			"@type": "WebApplication",
-			"name": "MHP3 Armor Set Search",
-			"url": "https://mhp3csc.vercel.app/",
-			"applicationCategory": "GameApplication",
-			"operatingSystem": "Any",
-			"description": "Armor set and charm skill calculator for Monster Hunter Portable 3rd",
-			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-			"inLanguage": ["en", "es", "id", "pt-br", "fil"]
-		}
-	</script>
 </svelte:head>
 
 <div class="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">

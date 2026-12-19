@@ -23,7 +23,7 @@ export function renderBadge(label: string, value: string, color: string): string
 		`  <title>${escapeXml(label)}: ${escapeXml(value)}</title>`,
 		`  <rect width="${totalWidth}" height="20" rx="3" fill="#333"/>`,
 		`  <rect width="${leftWidth}" height="20" fill="#555"/>`,
-		`  <rect x="${leftWidth}" width="${rightWidth}" height="20" fill="${color}"/>`,
+		`  <rect x="${leftWidth}" width="${rightWidth}" height="20" fill="${escapeXml(color)}"/>`,
 		`  <g fill="#fff" text-anchor="middle" font-family="${FONT}" font-size="${fontSize}">`,
 		`    <text x="${leftWidth / 2}" y="14">${escapeXml(label)}</text>`,
 		`    <text x="${leftWidth + rightWidth / 2}" y="14">${escapeXml(value)}</text>`,
@@ -34,7 +34,9 @@ export function renderBadge(label: string, value: string, color: string): string
 
 const SVG_HEADERS: Record<string, string> = {
 	'content-type': 'image/svg+xml; charset=utf-8',
-	'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600'
+	'cache-control': 'public, s-maxage=300, stale-while-revalidate=3600',
+	'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+	'x-content-type-options': 'nosniff'
 };
 
 export function badgeResponse(svg: string): Response {
