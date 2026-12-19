@@ -744,7 +744,7 @@
 	</div>
 	<header class="border-b border-zinc-800 bg-zinc-900/60">
 		<div
-			class="flex items-center justify-center gap-2 border-b border-zinc-800/70 bg-gradient-to-r from-[#002a8f]/25 via-zinc-900/40 to-[#cf142b]/25 px-4 py-1.5"
+			class="flex items-center justify-center gap-2 border-b border-zinc-800/70 px-4 py-1.5"
 		>
 			<svg
 				viewBox="0 0 30 20"
@@ -760,7 +760,7 @@
 					fill="#ffffff"
 				/>
 			</svg>
-			<span class="text-[11px] font-semibold tracking-[0.18em] text-zinc-200 uppercase select-none">
+			<span class="text-[11px] font-semibold tracking-[0.18em] text-amber-400/90 uppercase select-none">
 				{t('cubaFreedom')}
 			</span>
 		</div>
