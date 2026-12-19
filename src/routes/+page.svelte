@@ -743,6 +743,27 @@
 		</div>
 	</div>
 	<header class="border-b border-zinc-800 bg-zinc-900/60">
+		<div
+			class="flex items-center justify-center gap-2 border-b border-zinc-800/70 bg-gradient-to-r from-[#002a8f]/25 via-zinc-900/40 to-[#cf142b]/25 px-4 py-1.5"
+		>
+			<svg
+				viewBox="0 0 30 20"
+				class="h-3.5 w-auto shrink-0 rounded-[1px]"
+				aria-hidden="true"
+			>
+				<rect width="30" height="20" fill="#002a8f" />
+				<rect y="4" width="30" height="4" fill="#ffffff" />
+				<rect y="12" width="30" height="4" fill="#ffffff" />
+				<polygon points="0,0 0,20 13,10" fill="#cf142b" />
+				<polygon
+					points="4.5,7.2 5.176,9.07 7.163,9.135 5.594,10.355 6.146,12.265 4.5,11.15 2.854,12.265 3.406,10.355 1.837,9.135 3.824,9.07"
+					fill="#ffffff"
+				/>
+			</svg>
+			<span class="text-[11px] font-semibold tracking-[0.18em] text-zinc-200 uppercase select-none">
+				{t('cubaFreedom')}
+			</span>
+		</div>
 		<div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4">
 			<div
 				onclick={onSwordClick}

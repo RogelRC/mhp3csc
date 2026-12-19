@@ -251,7 +251,8 @@ const en = {
 	phaseSearching: 'Searching {name}',
 	phaseStoppedCombos: 'Stopped (combination limit)',
 	phaseDone: 'Done',
-	phaseStoppedNodes: 'Stopped (node limit reached)'
+	phaseStoppedNodes: 'Stopped (node limit reached)',
+	cubaFreedom: 'Freedom for Cuba'
 };
 
 const es: typeof en = {
@@ -422,7 +423,8 @@ const es: typeof en = {
 	phaseSearching: 'Buscando {name}',
 	phaseStoppedCombos: 'Detenido (límite de combinaciones)',
 	phaseDone: 'Hecho',
-	phaseStoppedNodes: 'Detenido (límite de nodos alcanzado)'
+	phaseStoppedNodes: 'Detenido (límite de nodos alcanzado)',
+	cubaFreedom: 'Libertad para Cuba'
 };
 
 const id: typeof en = {
@@ -595,7 +597,8 @@ const id: typeof en = {
 	phaseSearching: 'Mencari {name}',
 	phaseStoppedCombos: 'Berhenti (batas kombinasi)',
 	phaseDone: 'Selesai',
-	phaseStoppedNodes: 'Berhenti (batas node tercapai)'
+	phaseStoppedNodes: 'Berhenti (batas node tercapai)',
+	cubaFreedom: 'Kebebasan untuk Kuba'
 };
 
 const ptBr: typeof en = {
@@ -768,7 +771,8 @@ const ptBr: typeof en = {
 	phaseSearching: 'Buscando {name}',
 	phaseStoppedCombos: 'Parado (limite de combinações)',
 	phaseDone: 'Concluído',
-	phaseStoppedNodes: 'Parado (limite de nós atingido)'
+	phaseStoppedNodes: 'Parado (limite de nós atingido)',
+	cubaFreedom: 'Liberdade para Cuba'
 };
 
 const fil: typeof en = {
@@ -944,7 +948,8 @@ const fil: typeof en = {
 	phaseSearching: 'Naghahanap ng {name}',
 	phaseStoppedCombos: 'Itinigil (limitasyon ng kombinasyon)',
 	phaseDone: 'Tapos',
-	phaseStoppedNodes: 'Itinigil (naabot ang limitasyon ng node)'
+	phaseStoppedNodes: 'Itinigil (naabot ang limitasyon ng node)',
+	cubaFreedom: 'Kalayaan para sa Cuba'
 };
 
 const dicts: Record<Locale, Record<string, string>> = { en, es, id, 'pt-br': ptBr, fil };
